@@ -76,6 +76,13 @@ wheel: <
 >
 
 # Used by:
+#   git_cl.py
+wheel: <
+  name: "infra/python/wheels/pathspec-py3"
+  version: "version:0.9.0"
+>
+
+# Used by:
 #   tests/autoninja_test.py
 wheel: <
   name: "infra/python/wheels/parameterized-py2_py3"

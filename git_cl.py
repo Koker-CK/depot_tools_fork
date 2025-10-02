@@ -28,6 +28,7 @@ import sys
 import tempfile
 import textwrap
 import time
+import tomllib
 import typing
 import urllib.error
 import urllib.parse
@@ -45,6 +46,8 @@ from typing import NoReturn
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+
+import pathspec
 
 import auth
 import clang_format
@@ -6921,6 +6924,18 @@ def _RunRustFmt(opts, paths, top_dir, diffs):
 
     chromium_src_path = gclient_paths.GetPrimarySolutionPath()
     rustfmt_toml_path = os.path.join(chromium_src_path, '.rustfmt.toml')
+
+    # Filter paths based on .rustfmt.toml ignore patterns.
+    if os.path.exists(rustfmt_toml_path):
+        with open(rustfmt_toml_path, 'rb') as f:
+            rustfmt_toml = tomllib.load(f)
+        ignores = pathspec.PathSpec.from_lines(
+            pathspec.patterns.GitWildMatchPattern,
+            rustfmt_toml.get('ignore', []))
+        paths = [p for p in paths if not ignores.match_file(p)]
+
+    if not paths:
+        return 0
 
     # TODO(crbug.com/1440869): Support formatting only the changed lines
     # if `opts.full or settings.GetFormatFullByDefault()` is False.
